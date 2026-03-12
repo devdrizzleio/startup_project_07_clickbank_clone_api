@@ -1,0 +1,128 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "ClickBank Clone API",
+  "requests": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{url}}/health"
+      }
+    },
+    {
+      "name": "Register Vendor",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/auth/register",
+        "body": {
+          "type": "json",
+          "raw": "{\"name\":\"Test Vendor\",\"email\":\"vendor{{$timestamp}}@test.com\",\"password\":\"password123\",\"role\":\"vendor\"}"
+        }
+      }
+    },
+    {
+      "name": "Register Affiliate",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/auth/register",
+        "body": {
+          "type": "json",
+          "raw": "{\"name\":\"Test Affiliate\",\"email\":\"affiliate{{$timestamp}}@test.com\",\"password\":\"password123\",\"role\":\"affiliate\"}"
+        }
+      }
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/auth/login",
+        "body": {
+          "type": "json",
+          "raw": "{\"email\":\"{{email}}\",\"password\":\"password123\"}"
+        }
+      },
+      "tests": {
+        "setVar": "token",
+        "path": "data.token"
+      }
+    },
+    {
+      "name": "Create Product",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/products",
+        "headers": [
+          {"name": "Authorization", "value": "Bearer {{token}}"}
+        ],
+        "body": {
+          "type": "json",
+          "raw": "{\"name\":\"Test Product\",\"description\":\"Test description\",\"price\":99.99,\"commissionType\":\"percentage\",\"commissionValue\":30}"
+        }
+      }
+    },
+    {
+      "name": "Get Products",
+      "request": {
+        "method": "GET",
+        "url": "{{url}}/products"
+      }
+    },
+    {
+      "name": "Generate Tracking Link",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/affiliates/tracking-link",
+        "headers": [
+          {"name": "Authorization", "value": "Bearer {{affiliateToken}}"}
+        ],
+        "body": {
+          "type": "json",
+          "raw": "{\"productId\":\"{{productId}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Record Sale",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/sales/record",
+        "body": {
+          "type": "json",
+          "raw": "{\"trackingId\":\"{{trackingId}}\",\"productId\":\"{{productId}}\",\"amount\":99.99,\"idempotencyKey\":\"{{$guid}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Get Affiliate Profile",
+      "request": {
+        "method": "GET",
+        "url": "{{url}}/affiliates/profile",
+        "headers": [
+          {"name": "Authorization", "value": "Bearer {{affiliateToken}}"}
+        ]
+      }
+    },
+    {
+      "name": "Request Payout",
+      "request": {
+        "method": "POST",
+        "url": "{{url}}/payouts",
+        "headers": [
+          {"name": "Authorization", "value": "Bearer {{affiliateToken}}"}
+        ],
+        "body": {
+          "type": "json",
+          "raw": "{\"amount\":100,\"paymentMethod\":\"paypal\",\"paymentDetails\":{\"email\":\"affiliate@test.com\"}}"
+        }
+      }
+    }
+  ],
+  "environments": [
+    {
+      "name": "Development",
+      "values": [
+        {"name": "url", "value": "http://localhost:3000/api"}
+      ]
+    }
+  ]
+}

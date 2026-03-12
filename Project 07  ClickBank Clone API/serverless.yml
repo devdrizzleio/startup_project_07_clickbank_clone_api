@@ -1,0 +1,27 @@
+service: clickbank-clone-api
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: ${env:AWS_REGION, 'us-east-1'}
+  environment:
+    JWT_SECRET: ${env:JWT_SECRET}
+    NEO4J_URI: ${env:NEO4J_URI}
+    NEO4J_USER: ${env:NEO4J_USER}
+    NEO4J_PASSWORD: ${env:NEO4J_PASSWORD}
+    DEFAULT_COMMISSION_RATE: ${env:DEFAULT_COMMISSION_RATE, '0.30'}
+    MIN_PAYOUT: ${env:MIN_PAYOUT, '50'}
+    TRACKING_DOMAIN: ${env:TRACKING_DOMAIN}
+  httpApi:
+    cors: true
+
+functions:
+  api:
+    handler: server.handler
+    events:
+      - httpApi: '*'
+    memorySize: 512
+    timeout: 29
+
+plugins:
+  - serverless-offline

@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: clickbank-api
+  namespace: clickbank
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: clickbank-api
+  template:
+    metadata:
+      labels:
+        app: clickbank-api
+    spec:
+      containers:
+      - name: api
+        image: clickbank-api:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: NEO4J_URI
+          valueFrom:
+            configMapKeyRef:
+              name: clickbank-config
+              key: NEO4J_URI
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: clickbank-secret
+              key: JWT_SECRET
+        - name: TRACKING_DOMAIN
+          valueFrom:
+            configMapKeyRef:
+              name: clickbank-config
+              key: TRACKING_DOMAIN
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
